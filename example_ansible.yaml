@@ -1,0 +1,45 @@
+# This is an example of Ansible playbook that updates the nginx configuration and restarts the nginx service if it's currently running.
+- name: Update config and optionally restart service
+  hosts: all
+  gather_facts: true # this is enabled true by default
+
+  tasks:
+    - name: Copy updated nginx config to /etc
+      # Here we are using a copy module to copy the nginx.conf file from the local machine to the remote server's /etc/nginx/nginx.conf path.
+      # what nginx.conf file contain usually is the configuration settings for the nginx web server, including server blocks, location blocks, and other directives that control how nginx behaves.
+      # for example, it can contain settings for server names, ports, SSL certificates, caching rules, and more.
+      copy:
+        src: nginx.conf
+        dest: /etc/nginx/nginx.conf
+      become: true
+
+    - name: Restart nginx if it's currently running
+      #  We are using SERVICE module to restart the nginx service if it's currently running. The state: restarted option ensures that the service is restarted only if it is already running, preventing unnecessary restarts. 
+      service:
+        name: nginx
+        state: restarted
+      # check the nginx service state using ansible_facts and only restart it if it's currently running. This prevents unnecessary restarts when the service is not active. 
+      when: ansible_facts.services['nginx.service'].state == 'running'
+
+# In ORDER to run this playbook, you would typically execute the following command in your terminal:
+# ansible-playbook -i inventory example_ansible.yaml
+# Make sure to replace 'inventory' with the path to your actual inventory file that contains the list of hosts you want to target with this playbook.
+
+# sometimes you might get an error like "Failed top copy fiel to /etc/nginx/nginx.conf: [Errno 13] Permission denied: '/etc/nginx/nginx.conf'" this is because the user running the playbook does not have sufficient permissions to write to the /etc/nginx directory. To resolve this, you can either run the playbook as a user with the necessary permissions (like root) or use become: true in your playbook to escalate privileges."
+
+# this is because we were trying to copy a file in a protected location. We didn't have the permission to do that. Therefore, we need to use keywords like become: true to escalate privileges. 
+# become: true 
+# "When you run this task, BECOME root!"
+
+# keywords are key value pairs that change the way that a task or play or other types of objects like blocks and rolls behave.  
+
+# =================================
+
+# The only issue with this playbookis that it will always restart the nginx service engine, even if the configuration file hasn't changed. 
+# And so we use another KEYWORD:
+# when: ansible_facts.services['nginx.service'].state == 'running'
+
+# What is this "ansible_facts" though? Does Ansible gather information about my host and the state of its services? Yes, it does. Ansible gathers facts about the target hosts before executing tasks. These facts include information about the system's hardware, network interfaces, operating systems, and running services. The gathered facts are stored in a variable called ansible_facts, which can be accessed in your playbooks to make decisions based on the current state of the host.
+# Ansible -> check host -> check host's services -> store the information in ansible_facts -> use ansible_facts to make decisions in playbooks.
+# In order to enable this, we must put "gather_facts: true" in the playbook. This is actually the default behavior.
+

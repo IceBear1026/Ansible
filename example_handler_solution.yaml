@@ -1,0 +1,46 @@
+- name: With a handler - only restart on change
+  hosts: localhost
+  become: true
+  # These tasks inside this playbook install apache2 and restart the service only if there are changes.
+  tasks:
+    - name: install apache2
+      apt:
+        name: apache2
+        state: present
+        update_cache: yes
+      # this is the notify that we are talking about below explanation.
+      notify: restart apache # same name as the handler name we created.
+    # The problem is that the service task is going to restart Apache every single time. What we are going to do is bump this task to the end of the play. And put it under keyword: handlers.
+    # - name: restart apache
+    #   service:
+    #     name: apache2
+    #     state: restarted
+    - name: Simulate other tasks
+      debug:
+        msg: "Doing other stuff..."
+  # handlers are just tasks that are inside a different part of your playbook. They are written like tasks, just as you're used to. Handlers only run AFTER all the preceding tasks have executed. It's a section that runs AFTER tasks!
+  # But there are two criterias that's needed in order for that handler to execute in the first place. 
+  # - For one thing, that handler task needs to be notified by using the notify keyword. 
+  # - Second thing is that the task must change. That task that is notifying must undergo a change. (Yellow!)
+
+  # What does it mean when a task is undergoing a change? It means that the task is doing something. For example, if you are installing a package, and the package is already installed, then the task is not going to change anything. But if the package is not installed, then the task will install it and that is considered a change. So in this case, if apache2 is already installed, then the handler will not be executed. But if apache2 is not installed, then the handler will be executed and Apache will be restarted. 
+  handlers:
+    - name: restart apache
+      service:
+        name: apache2
+        state: restarted
+
+# So handlers are greate whenever inside of a play, you think, "if x changes, I want y to happen."
+
+# Couple of examples of ways you could use handlers:
+# Restarting a web service after config changes
+# Reloading firewall rules after file update
+# Sending a slack alert when a template changes 
+# Rebuilding cache after a file is generated
+# Rebooting a host if a kernel is updated
+
+# You can notice a certain theme. A lot of these have to do with rebooting and restarting things, which only need to be done in certain circumstances. 
+
+# important gotchas:
+# handlers must have unique names 
+# if multiple tasks notify the same handler, that handler still only runs once

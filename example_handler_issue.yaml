@@ -1,0 +1,16 @@
+- name: With a handler - only restart on change
+  hosts: localhost
+  become: true
+  tasks:
+    - name: install apache2
+      apt:
+        name: apache2
+        state: present
+        update_cache: yes
+    - name: restart apache
+      service:
+        name: apache2
+        state: restarted
+    - name: Simulate other tasks
+      debug:
+        msg: "Doing other stuff..."

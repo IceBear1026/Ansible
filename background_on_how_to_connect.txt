@@ -1,0 +1,28 @@
+Ansible came a long way since just being able to automate the configuration of linux machines.
+Nowadays, you can use Ansible to configure window machines, still linux machines, network devices, and even cloud environments. 
+
+Nice thing is that the way you approach this layout is similar in how you'd write a playbook for any of these different platforms. 
+
+The main difference is going to be HOW does ansible connect to these different types of platforms. 
+
+Control Node - This means YOU! The machine running Ansible. 
+
+And all of these above images that we see like windows, linux, network devices, and cloud platforms are called:
+	- Managed Nodes
+		○ Targets you are configuring with Ansible. 
+
+And what your Control Node is going to do is that it's going to establish contact with any host that you tell it to.
+
+But what's tricky is that all these different types of platforms have different means of being connected.
+
+Fortunately you don't have to worry about that.
+All you need to do in your playbook is to make sure that you're specifying the correct connection plugin.
+
+So if your hosts are windows, then you would use winrm.
+
+If you are talking to linux, you would use ssh.
+
+If you're connecting to network devices, you use network_cli EVEN if we are still using ssh.
+
+Cloud environment one is sort of weird but if you want to connect to cloud env, you will have to use local. 
+
